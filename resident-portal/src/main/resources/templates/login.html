@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="auth-shell">
+    <section class="auth-card">
+        <a class="back-link" href="/">Back</a>
+        <h1>Login</h1>
+        <p class="notice success" th:if="${message}" th:text="${message}"></p>
+        <p class="notice error" th:if="${param.error}">Invalid username or password.</p>
+        <p class="notice error" th:if="${param.captcha}">reCAPTCHA verification failed.</p>
+        <p class="notice success" th:if="${param.logout}">You have been logged out.</p>
+        <form method="post" action="/login" class="form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Username
+                <input name="username" autocomplete="username" required>
+            </label>
+            <label>
+                Password
+                <input name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <label th:if="${!recaptchaEnabled}">
+                reCAPTCHA check: 3 + 4 =
+                <input name="captcha" inputmode="numeric" required>
+            </label>
+            <div class="span-2" th:if="${recaptchaEnabled}">
+                <div class="g-recaptcha" th:attr="data-sitekey=${recaptchaSiteKey}"></div>
+            </div>
+            <button class="button primary full" type="submit">Login</button>
+        </form>
+        <p class="muted">New resident? <a href="/register">Create an account</a></p>
+        <p class="muted"><a href="/forgot-password">Forgot password?</a></p>
+    </section>
+</main>
+<script th:if="${recaptchaEnabled}" src="https://www.google.com/recaptcha/api.js" async defer></script>
+</body>
+</html>

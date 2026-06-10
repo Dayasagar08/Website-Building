@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Status | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page-shell">
+    <nav class="topbar">
+        <strong>Resident Portal</strong>
+        <form method="post" action="/logout">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button class="link-button" type="submit">Logout</button>
+        </form>
+    </nav>
+    <section class="status-panel">
+        <h1 th:text="${user.status == T(com.residentportal.model.RegistrationStatus).REJECTED ? 'Request rejected' : 'Waiting for admin approval'}"></h1>
+        <p th:if="${user.status.name() == 'PENDING_ADMIN'}">Your registration request has been sent to the admin. Once approved, you can upload your 3 documents and verify your email OTP.</p>
+        <p th:if="${user.status.name() == 'REJECTED'}">The admin marked this resident request as unavailable. Please contact the office.</p>
+    </section>
+</main>
+</body>
+</html>

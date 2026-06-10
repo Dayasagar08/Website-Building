@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="auth-shell wide">
+    <section class="auth-card">
+        <a class="back-link" href="/">Back</a>
+        <h1>Resident Registration</h1>
+        <form method="post" action="/register" th:object="${registrationForm}" class="form grid-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Username
+                <input th:field="*{username}" required>
+                <span class="field-error" th:errors="*{username}"></span>
+            </label>
+            <label>
+                Password
+                <input th:field="*{password}" type="password" required>
+                <span class="field-error" th:errors="*{password}"></span>
+            </label>
+            <label>
+                Name
+                <input th:field="*{name}" required>
+                <span class="field-error" th:errors="*{name}"></span>
+            </label>
+            <label>
+                Room number
+                <input th:field="*{roomNumber}" required>
+                <span class="field-error" th:errors="*{roomNumber}"></span>
+            </label>
+            <label>
+                Building
+                <select th:field="*{building}" required>
+                    <option value="">Select building</option>
+                    <option th:each="building : ${buildings}" th:value="${building}" th:text="${building}"></option>
+                </select>
+                <span class="field-error" th:errors="*{building}"></span>
+            </label>
+            <label>
+                Phone number
+                <input th:field="*{phoneNumber}" inputmode="numeric" maxlength="10" required>
+                <span class="field-error" th:errors="*{phoneNumber}"></span>
+            </label>
+            <label class="span-2" th:if="${!recaptchaEnabled}">
+                reCAPTCHA check: 3 + 4 =
+                <input th:field="*{captcha}" inputmode="numeric" required>
+                <span class="field-error" th:errors="*{captcha}"></span>
+            </label>
+            <div class="span-2" th:if="${recaptchaEnabled}">
+                <div class="g-recaptcha" th:attr="data-sitekey=${recaptchaSiteKey}"></div>
+            </div>
+            <button class="button primary full span-2" type="submit">Send request to admin</button>
+        </form>
+    </section>
+</main>
+<script th:if="${recaptchaEnabled}" src="https://www.google.com/recaptcha/api.js" async defer></script>
+</body>
+</html>

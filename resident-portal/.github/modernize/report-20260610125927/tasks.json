@@ -1,0 +1,134 @@
+{
+  "tasks": [
+    {
+      "id": "001-upgrade-java-version",
+      "type": "upgrade",
+      "description": "Upgrade Java Version to the latest LTS and verify build/runtime alignment.",
+      "requirements": "Confirm the project uses Java 21 LTS in the Maven build, local environment, CI, and container images. Update any runtime configuration that targets older Java versions.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "java-version-upgrade", "location": "builtin" }
+      ],
+      "successCriteria": { "passBuild": "true", "passUnitTests": "true" }
+    },
+    {
+      "id": "002-remove-hardcoded-credentials",
+      "type": "security",
+      "description": "Remove hardcoded credentials from source code and configuration files.",
+      "requirements": "Eliminate plaintext and hard-coded passwords or credentials from Java source, properties, templates, and configuration files.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "security-credentials-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noHardcodedCredentials": "true" }
+    },
+    {
+      "id": "003-migrate-secrets-to-azure-key-vault",
+      "type": "transform",
+      "description": "Migrate plaintext credentials and secrets to Azure Key Vault.",
+      "requirements": "Replace local plaintext secret storage with secure secret retrieval from Azure Key Vault, using managed identity or service principals.",
+      "environmentConfiguration": null,
+      "kbId": "plaintext-credential-to-azure-keyvault",
+      "skills": [
+        { "name": "migration-plaintext-credentials-azure-keyvault", "location": "builtin" }
+      ],
+      "successCriteria": { "secretsStoredSecurely": "true" }
+    },
+    {
+      "id": "004-replace-insecure-random",
+      "type": "security",
+      "description": "Use cryptographically secure random number generation.",
+      "requirements": "Replace uses of java.util.Random with java.security.SecureRandom or other cryptographically secure random APIs.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "security-insecure-random-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noInsecureRandom": "true" }
+    },
+    {
+      "id": "005-replace-weak-cryptography",
+      "type": "security",
+      "description": "Replace weak SHA-1 cryptographic algorithms with strong alternatives.",
+      "requirements": "Remove or replace SHA-1 usage with secure hashing algorithms such as SHA-256, bcrypt, PBKDF2, or Argon2 as appropriate.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "security-weak-crypto-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noWeakHashAlgorithms": "true" }
+    },
+    {
+      "id": "006-check-hardcoded-urls",
+      "type": "review",
+      "description": "Identify and refactor hardcoded HTTP URLs.",
+      "requirements": "Replace hardcoded remote service URLs in source code with configuration-driven endpoints and remove any HTTP URL usage that is embedded in code.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "security-hardcoded-urls-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noHardcodedUrls": "true" }
+    },
+    {
+      "id": "007-containerize-java-application",
+      "type": "transform",
+      "description": "Containerize the Java application for container readiness.",
+      "requirements": "Add a Dockerfile, validate image creation, and ensure the application runs correctly in a containerized environment.",
+      "environmentConfiguration": null,
+      "kbId": "containerization-copilot-agent",
+      "skills": [
+        { "name": "containerization-java-application", "location": "builtin" }
+      ],
+      "successCriteria": { "containerImageBuilds": "true" }
+    },
+    {
+      "id": "008-deploy-spring-cloud-app-to-azure",
+      "type": "deploy",
+      "description": "Deploy the Spring Cloud application to Azure.",
+      "requirements": "Prepare Azure Spring Cloud or Azure Spring Apps deployment configuration and deploy the application using a cloud-ready container or managed Spring deployment model.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "deployment-spring-cloud-azure", "location": "builtin" }
+      ],
+      "successCriteria": { "deployedToAzure": "true" }
+    },
+    {
+      "id": "009-remediate-cwe-259",
+      "type": "security",
+      "description": "Scan and resolve CWE-259 vulnerabilities.",
+      "requirements": "Identify hard-coded passwords or credentials and remediate them according to CWE-259 guidelines.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "security-cwe-259-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noCWE259Findings": "true" }
+    },
+    {
+      "id": "010-remediate-cwe-798",
+      "type": "security",
+      "description": "Scan and resolve CWE-798 vulnerabilities.",
+      "requirements": "Identify hardcoded credentials and replace them with secure configuration or secret management according to CWE-798 guidance.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "security-cwe-798-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noCWE798Findings": "true" }
+    },
+    {
+      "id": "011-scan-and-fix-cve-vulnerabilities",
+      "type": "security",
+      "description": "Scan and fix CVE vulnerabilities in project dependencies.",
+      "requirements": "Run dependency vulnerability scanning, update or patch vulnerable libraries, and verify there are no remaining high or critical CVEs.",
+      "environmentConfiguration": null,
+      "skills": [
+        { "name": "vulnerability-cve-remediation", "location": "builtin" }
+      ],
+      "successCriteria": { "noCriticalCves": "true" }
+    }
+  ],
+  "metadata": {
+    "language": "java",
+    "planName": "report-20260610125927",
+    "projectName": "resident-portal",
+    "createdAt": "2026-06-10T00:00:00Z",
+    "version": "1.0"
+  }
+}

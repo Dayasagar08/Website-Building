@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OTP | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page-shell">
+    <section class="auth-card narrow">
+        <h1>Email OTP</h1>
+        <p class="muted">Enter the OTP sent to <span th:text="${user.personalEmail}"></span>.</p>
+        <p class="notice success" th:if="${message}" th:text="${message}"></p>
+        <p class="notice error" th:if="${error}" th:text="${error}"></p>
+        <form method="post" action="/onboarding/otp" class="form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                OTP
+                <input name="otp" inputmode="numeric" maxlength="6" required>
+            </label>
+            <button class="button primary full" type="submit">Verify and finish</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page-shell">
+    <nav class="topbar">
+        <strong>Admin</strong>
+        <form method="post" action="/logout">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <a class="topbar-link" href="/account/security">Security</a>
+            <button class="link-button" type="submit">Logout</button>
+        </form>
+    </nav>
+    <section class="admin-section">
+        <h1>Revenue Overview</h1>
+        <div class="metric-grid">
+            <div class="metric-card">
+                <span>This month revenue</span>
+                <strong th:text="'₹' + ${financeSummary.monthlyRevenue()}"></strong>
+            </div>
+            <div class="metric-card">
+                <span>Occupied units</span>
+                <strong th:text="${financeSummary.occupiedUnits()}"></strong>
+            </div>
+            <div class="metric-card">
+                <span>Vacant units</span>
+                <strong th:text="${financeSummary.vacantUnits()}"></strong>
+            </div>
+            <div class="metric-card">
+                <span>Open tickets</span>
+                <strong th:text="${financeSummary.openTickets()}"></strong>
+            </div>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Units</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Square feet</th>
+                    <th>Rent</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="unit : ${units}">
+                    <td th:text="${unit.building}"></td>
+                    <td th:text="${unit.roomNumber}"></td>
+                    <td th:text="${unit.squareFeet ?: '-'}"></td>
+                    <td th:text="'₹' + ${unit.monthlyRent}"></td>
+                    <td><span class="status-pill" th:text="${unit.status}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Active Leases</h2>
+        <div class="empty" th:if="${#lists.isEmpty(leases)}">No active leases yet.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(leases)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Tenant</th>
+                    <th>Rent</th>
+                    <th>Balance</th>
+                    <th>Next due</th>
+                    <th>Emergency contact</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lease : ${leases}">
+                    <td th:text="${lease.unit.building}"></td>
+                    <td th:text="${lease.unit.roomNumber}"></td>
+                    <td th:text="${lease.tenant.name}"></td>
+                    <td th:text="'₹' + ${lease.monthlyRent}"></td>
+                    <td th:text="'₹' + ${lease.pendingBalance}"></td>
+                    <td th:text="${lease.nextDueDate}"></td>
+                    <td th:text="${lease.emergencyContactName ?: '-'} + ' / ' + ${lease.emergencyContactPhone ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h1>Pending Requests</h1>
+        <div class="empty" th:if="${#lists.isEmpty(pendingUsers)}">No pending requests.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(pendingUsers)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Room</th>
+                    <th>Building</th>
+                    <th>Phone</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${pendingUsers}">
+                    <td th:text="${user.name}"></td>
+                    <td th:text="${user.roomNumber}"></td>
+                    <td th:text="${user.building}"></td>
+                    <td th:text="${user.phoneNumber}"></td>
+                    <td class="row-actions">
+                        <form th:action="@{/admin/users/{id}/approve(id=${user.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button class="button small primary" type="submit">Approve</button>
+                        </form>
+                        <form th:action="@{/admin/users/{id}/reject(id=${user.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button class="button small danger" type="submit">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>All Users</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Email</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${allUsers}">
+                    <td th:text="${user.building}"></td>
+                    <td th:text="${user.roomNumber}"></td>
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.name}"></td>
+                    <td th:text="${user.role}"></td>
+                    <td><span class="status-pill" th:text="${user.status}"></span></td>
+                    <td th:text="${user.personalEmail ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Active Tenants by Building</h2>
+        <div class="empty" th:if="${#lists.isEmpty(tenants)}">No active tenants yet.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(tenants)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tenant : ${tenants}">
+                    <td th:text="${tenant.building}"></td>
+                    <td th:text="${tenant.roomNumber}"></td>
+                    <td th:text="${tenant.name}"></td>
+                    <td th:text="${tenant.phoneNumber}"></td>
+                    <td th:text="${tenant.personalEmail ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Uploaded Documents</h2>
+        <div class="empty" th:if="${#lists.isEmpty(documents)}">No uploaded documents yet.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(documents)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Tenant</th>
+                    <th>Document</th>
+                    <th>Size</th>
+                    <th>Download</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="document : ${documents}">
+                    <td th:text="${document.user.building}"></td>
+                    <td th:text="${document.user.roomNumber}"></td>
+                    <td th:text="${document.user.name}"></td>
+                    <td>
+                        <strong th:text="${document.documentName}"></strong>
+                        <p class="table-note" th:text="${document.fileName}"></p>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(document.sizeBytes / 1024.0, 1, 1)} + ' KB'"></td>
+                    <td>
+                        <a class="button small primary"
+                           th:href="@{/admin/documents/{id}/download(id=${document.id})}">Download</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Transactions</h2>
+        <div class="empty" th:if="${#lists.isEmpty(transactions)}">No transactions available.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Paid</th>
+                    <th>Tenant</th>
+                    <th>Unit</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Reference</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="transaction : ${transactions}">
+                    <td th:text="${transaction.invoiceDate}"></td>
+                    <td th:text="${transaction.paidDate ?: '-'}"></td>
+                    <td th:text="${transaction.tenant.name}"></td>
+                    <td th:text="${transaction.lease.unit.building} + ' ' + ${transaction.lease.unit.roomNumber}"></td>
+                    <td th:text="'₹' + ${transaction.amount}"></td>
+                    <td><span class="status-pill" th:text="${transaction.status}"></span></td>
+                    <td th:text="${transaction.referenceNumber ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Create Admin Request</h2>
+        <p class="notice success" th:if="${message}" th:text="${message}"></p>
+        <form class="form grid-form" method="post" action="/admin/requests">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Building
+                <select name="building" required>
+                    <option th:each="building : ${buildings}" th:value="${building}" th:text="${building}"></option>
+                </select>
+            </label>
+            <label>
+                Room
+                <input name="roomNumber" required>
+            </label>
+            <label class="span-2">
+                Issue title
+                <input name="title" maxlength="120" required>
+            </label>
+            <label class="span-2">
+                Issue details
+                <textarea name="description" rows="3" required></textarea>
+            </label>
+            <button class="button primary span-2" type="submit">Create request</button>
+        </form>
+    </section>
+    <section class="admin-section">
+        <h2>All Requests</h2>
+        <div class="empty" th:if="${#lists.isEmpty(requests)}">No requests available.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(requests)}">
+            <table class="wide-table">
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Tenant</th>
+                    <th>Status</th>
+                    <th>Photos</th>
+                    <th>Modify</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="request : ${requests}">
+                    <td th:text="${request.building}"></td>
+                    <td th:text="${request.roomNumber}"></td>
+                    <td th:text="${request.requesterName}"></td>
+                    <td><span class="status-pill" th:text="${request.status}"></span></td>
+                    <td>
+                        <div th:if="${#lists.isEmpty(request.photos)}">-</div>
+                        <div class="photo-links" th:unless="${#lists.isEmpty(request.photos)}">
+                            <a th:each="photo : ${request.photos}"
+                               th:href="@{/maintenance-photos/{id}/download(id=${photo.id})}"
+                               th:text="${photo.fileName}"></a>
+                        </div>
+                    </td>
+                    <td>
+                        <form class="table-form admin-request-form"
+                              th:action="@{/admin/requests/{id}/update(id=${request.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input name="title" th:value="${request.title}" required>
+                            <textarea name="description" rows="2" required th:text="${request.description}"></textarea>
+                            <input name="technicianName" th:value="${request.technicianName}" placeholder="Technician">
+                            <input name="ownerNotes" th:value="${request.ownerNotes}" placeholder="Note">
+                            <select name="status">
+                                <option th:each="status : ${requestStatuses}"
+                                        th:value="${status}"
+                                        th:text="${status}"
+                                        th:selected="${status == request.status}"></option>
+                            </select>
+                            <button class="button small primary" type="submit">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

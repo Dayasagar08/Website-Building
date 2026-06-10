@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Security | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page-shell">
+    <nav class="topbar">
+        <strong>Account Security</strong>
+        <a href="/dashboard">Dashboard</a>
+    </nav>
+    <section class="admin-section">
+        <h1>Two-Factor Authentication</h1>
+        <p class="notice success" th:if="${message}" th:text="${message}"></p>
+        <p class="notice error" th:if="${error}" th:text="${error}"></p>
+        <p class="muted" th:if="${user.twoFactorEnabled}">Two-factor authentication is currently enabled.</p>
+        <div th:if="${!user.twoFactorEnabled}">
+            <p class="muted">Enter this secret in an authenticator app, then submit the 6-digit code.</p>
+            <p class="secret-box" th:text="${user.twoFactorSecret}"></p>
+            <form class="form" method="post" action="/account/security/2fa/enable">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <label>
+                    Authentication code
+                    <input name="code" inputmode="numeric" maxlength="6" required>
+                </label>
+                <button class="button primary" type="submit">Enable 2FA</button>
+            </form>
+        </div>
+        <form th:if="${user.twoFactorEnabled}" method="post" action="/account/security/2fa/disable">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button class="button danger" type="submit">Disable 2FA</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

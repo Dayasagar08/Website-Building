@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page-shell">
+    <nav class="topbar">
+        <strong th:text="'Welcome, ' + ${user.name}"></strong>
+        <form method="post" action="/logout">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <a class="topbar-link" href="/account/security">Security</a>
+            <button class="link-button" type="submit">Logout</button>
+        </form>
+    </nav>
+    <section class="admin-section">
+        <h1>Rent</h1>
+        <div class="empty" th:if="${activeLease == null}">No active lease is linked to this account yet.</div>
+        <div class="metric-grid" th:if="${activeLease != null}">
+            <div class="metric-card">
+                <span>Monthly rent</span>
+                <strong th:text="'₹' + ${activeLease.monthlyRent}"></strong>
+            </div>
+            <div class="metric-card">
+                <span>Pending balance</span>
+                <strong th:text="'₹' + ${activeLease.pendingBalance}"></strong>
+            </div>
+            <div class="metric-card">
+                <span>Next due date</span>
+                <strong th:text="${activeLease.nextDueDate}"></strong>
+            </div>
+            <div class="metric-card">
+                <span>Unit</span>
+                <strong th:text="${activeLease.unit.building} + ' ' + ${activeLease.unit.roomNumber}"></strong>
+            </div>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Payment History</h2>
+        <div class="empty" th:if="${#lists.isEmpty(transactions)}">No rent transactions yet.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Invoice date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="transaction : ${transactions}">
+                    <td th:text="${transaction.invoiceDate}"></td>
+                    <td th:text="'₹' + ${transaction.amount}"></td>
+                    <td><span class="status-pill" th:text="${transaction.status}"></span></td>
+                    <td th:text="${transaction.paymentMethod}"></td>
+                    <td th:text="${transaction.referenceNumber ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Send Request</h2>
+        <p class="notice success" th:if="${message}" th:text="${message}"></p>
+        <p class="notice error" th:if="${error}" th:text="${error}"></p>
+        <form class="form" method="post" action="/user/requests" enctype="multipart/form-data">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Issue title
+                <input name="title" maxlength="120" required>
+            </label>
+            <label>
+                Issue details
+                <textarea name="description" rows="4" required></textarea>
+            </label>
+            <label>
+                Photos
+                <input name="photos" type="file" accept="image/*" multiple>
+            </label>
+            <button class="button primary" type="submit">Send to owner</button>
+        </form>
+    </section>
+    <section class="admin-section">
+        <h2>My Requests</h2>
+        <div class="empty" th:if="${#lists.isEmpty(requests)}">No requests sent yet.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(requests)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Issue</th>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Status</th>
+                    <th>Technician</th>
+                    <th>Owner note</th>
+                    <th>Photos</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="request : ${requests}">
+                    <td>
+                        <strong th:text="${request.title}"></strong>
+                        <p class="table-note" th:text="${request.description}"></p>
+                    </td>
+                    <td th:text="${request.building}"></td>
+                    <td th:text="${request.roomNumber}"></td>
+                    <td><span class="status-pill" th:text="${request.status}"></span></td>
+                    <td th:text="${request.technicianName ?: '-'}"></td>
+                    <td th:text="${request.ownerNotes ?: '-'}"></td>
+                    <td>
+                        <div th:if="${#lists.isEmpty(request.photos)}">-</div>
+                        <div class="photo-links" th:unless="${#lists.isEmpty(request.photos)}">
+                            <a th:each="photo : ${request.photos}"
+                               th:href="@{/maintenance-photos/{id}/download(id=${photo.id})}"
+                               th:text="${photo.fileName}"></a>
+                        </div>
+                    </td>
+                    <td>
+                        <form th:if="${request.status.name() != 'CLEARED' and request.status.name() != 'CANCELLED'}"
+                              th:action="@{/user/requests/{id}/cancel(id=${request.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button class="button small danger" type="submit">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

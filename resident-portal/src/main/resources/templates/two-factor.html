@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Two-Factor | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="auth-shell">
+    <section class="auth-card">
+        <h1>Two-Factor Code</h1>
+        <p class="notice error" th:if="${error}" th:text="${error}"></p>
+        <form method="post" action="/two-factor" class="form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Authentication code
+                <input name="code" inputmode="numeric" maxlength="6" required>
+            </label>
+            <button class="button primary full" type="submit">Verify</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

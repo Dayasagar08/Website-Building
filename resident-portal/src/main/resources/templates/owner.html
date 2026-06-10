@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Owner | Resident Portal</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page-shell">
+    <nav class="topbar">
+        <strong th:text="${owner.building} + ' Owner'"></strong>
+        <form method="post" action="/logout">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <a class="topbar-link" href="/account/security">Security</a>
+            <button class="link-button" type="submit">Logout</button>
+        </form>
+    </nav>
+    <section class="admin-section">
+        <h1>Tenants</h1>
+        <div class="empty" th:if="${#lists.isEmpty(tenants)}">No active tenants in this building yet.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(tenants)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Building</th>
+                    <th>Room</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tenant : ${tenants}">
+                    <td th:text="${tenant.building}"></td>
+                    <td th:text="${tenant.roomNumber}"></td>
+                    <td th:text="${tenant.name}"></td>
+                    <td th:text="${tenant.phoneNumber}"></td>
+                    <td th:text="${tenant.personalEmail ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Building Requests</h2>
+        <div class="empty" th:if="${#lists.isEmpty(requests)}">No requests for this building.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(requests)}">
+            <table class="wide-table">
+                <thead>
+                <tr>
+                    <th>Issue</th>
+                    <th>Tenant</th>
+                    <th>Room</th>
+                    <th>Status</th>
+                    <th>Technician</th>
+                    <th>Owner note</th>
+                    <th>Photos</th>
+                    <th>Update</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="request : ${requests}">
+                    <td>
+                        <strong th:text="${request.title}"></strong>
+                        <p class="table-note" th:text="${request.description}"></p>
+                    </td>
+                    <td th:text="${request.requesterName}"></td>
+                    <td th:text="${request.roomNumber}"></td>
+                    <td><span class="status-pill" th:text="${request.status}"></span></td>
+                    <td th:text="${request.technicianName ?: '-'}"></td>
+                    <td th:text="${request.ownerNotes ?: '-'}"></td>
+                    <td>
+                        <div th:if="${#lists.isEmpty(request.photos)}">-</div>
+                        <div class="photo-links" th:unless="${#lists.isEmpty(request.photos)}">
+                            <a th:each="photo : ${request.photos}"
+                               th:href="@{/maintenance-photos/{id}/download(id=${photo.id})}"
+                               th:text="${photo.fileName}"></a>
+                        </div>
+                    </td>
+                    <td>
+                        <form class="table-form" th:action="@{/owner/requests/{id}/update(id=${request.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input name="technicianName" th:value="${request.technicianName}" placeholder="Technician">
+                            <input name="ownerNotes" th:value="${request.ownerNotes}" placeholder="Owner note">
+                            <select name="status">
+                                <option th:each="status : ${requestStatuses}"
+                                        th:if="${status.name() != 'CANCELLED'}"
+                                        th:value="${status}"
+                                        th:text="${status}"
+                                        th:selected="${status == request.status}"></option>
+                            </select>
+                            <button class="button small primary" type="submit">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
