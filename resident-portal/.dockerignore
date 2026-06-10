@@ -1,0 +1,14 @@
+target
+*.log
+*.tmp
+*.swp
+.DS_Store
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+.git
+.gitignore
+.idea
+.vscode
